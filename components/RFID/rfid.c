@@ -52,6 +52,7 @@ static const char *TAG = "RFID";
 
 /* 卡类型命令 */
 #define PICC_REQA      0x26
+#define PICC_WUPA      0x52
 #define PICC_ANTICOLL  0x93
 
 static spi_device_handle_t s_rfid_dev = NULL;
@@ -206,7 +207,7 @@ static void pcd_crc(uint8_t *data, uint8_t len, uint8_t *crc)
     crc[1] = read_reg(CRCResultRegH);
 }
 
-/* 停卡：让卡片退出激活态，下一次 REQA 才能重新寻到 */
+/* 停卡：让卡片退出激活态进入 HALT；轮询用 WUPA 可再次唤醒 */
 static void picc_halt(void)
 {
     uint8_t buf[4] = {0x50, 0x00, 0, 0};          /* HALT A */
@@ -296,7 +297,8 @@ uint8_t rfid_read_uid(uint8_t uid_out[4])
 
     set_bitmask(TxControlReg, 0x03);               /* 确保射频场打开 */
 
-    if (!pcd_request(PICC_REQA, atqa)) {
+    /* 用 WUPA(0x52) 而不是 REQA(0x26)：既能寻空闲卡，也能唤醒上一轮被 HALT 的卡 */
+    if (!pcd_request(PICC_WUPA, atqa)) {
         return 0;                 /* 待机无卡，静默不刷屏 */
     }
     vTaskDelay(pdMS_TO_TICKS(5));

@@ -241,16 +241,28 @@ static void ui_task(void *param)
         while (xQueueReceive(s_evt_queue, &e, 0) == pdTRUE) {
             if (e.type == EVT_CARD) {
                 handle_card(e.uid);
-            } else if (e.type == EVT_KEY_ADD && s_state == ST_IDLE) {
-                strcpy(s_msg, "录卡模式");
-                led_color(LED_BLUE);
-                enter_state(ST_LEARN);
-                ESP_LOGI(TAG, "进入录卡模式");
-            } else if (e.type == EVT_KEY_DEL && s_state == ST_IDLE) {
-                strcpy(s_msg, "删卡模式");
-                led_color(LED_BLUE);
-                enter_state(ST_DEL);
-                ESP_LOGI(TAG, "进入删卡模式");
+            } else if (e.type == EVT_KEY_ADD) {
+                if (s_state == ST_IDLE) {
+                    strcpy(s_msg, "录卡模式");
+                    led_color(LED_BLUE);
+                    enter_state(ST_LEARN);
+                    ESP_LOGI(TAG, "进入录卡模式");
+                } else if (s_state == ST_LEARN) {
+                    led_off_all();
+                    enter_state(ST_IDLE);
+                    ESP_LOGI(TAG, "退出录卡模式，返回待机");
+                }
+            } else if (e.type == EVT_KEY_DEL) {
+                if (s_state == ST_IDLE) {
+                    strcpy(s_msg, "删卡模式");
+                    led_color(LED_BLUE);
+                    enter_state(ST_DEL);
+                    ESP_LOGI(TAG, "进入删卡模式");
+                } else if (s_state == ST_DEL) {
+                    led_off_all();
+                    enter_state(ST_IDLE);
+                    ESP_LOGI(TAG, "退出删卡模式，返回待机");
+                }
             }
         }
 
