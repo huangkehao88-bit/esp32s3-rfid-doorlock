@@ -1,6 +1,8 @@
 #include "servo.h"
 #include "driver/ledc.h"
 #include "driver/gpio.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
 #define SERVO_PIN       GPIO_NUM_38
 #define LEDC_TIMER     LEDC_TIMER_1
@@ -29,6 +31,12 @@ void servo_init(void)
     };
     ledc_channel_config(&channel_structure);
 
+    /* 开机自检摆动（调试用）：0°→90°→0°，绕过刷卡流程验证舵机、PWM 与接线；
+       确认舵机正常动作后，可删除下面两次中间角度切换，只保留回上锁角度。 */
+    servo_set_angle(SERVO_LOCK_ANGLE);
+    vTaskDelay(pdMS_TO_TICKS(300));
+    servo_set_angle(SERVO_UNLOCK_ANGLE);
+    vTaskDelay(pdMS_TO_TICKS(600));
     servo_set_angle(SERVO_LOCK_ANGLE);
 }
 

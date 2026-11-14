@@ -20,9 +20,9 @@ static const char *TAG = "DOOR";
 #define MAX_CARDS        8
 #define HOLD_MIN         1
 #define HOLD_MAX         10
-#define WAIT_TIMEOUT_MS  10000   /* 录卡/删卡等待刷卡超时 */
-#define MSG_TIMEOUT_MS   2000    /* 结果提示停留时间 */
-#define DENY_TIMEOUT_MS  1500
+#define WAIT_TIMEOUT_MS  15000   /* 录卡/删卡等待刷卡超时 */
+#define MSG_TIMEOUT_MS   3000    /* 结果提示停留时间 */
+#define DENY_TIMEOUT_MS  2000
 
 typedef enum { EVT_CARD = 1, EVT_KEY_ADD, EVT_KEY_DEL } evt_type_t;
 typedef struct {
@@ -172,7 +172,9 @@ static void handle_card(const uint8_t uid[4])
         break;
     }
 
-    case ST_DEL:
+    case ST_DEL: {
+        int del_idx = wl_find(uid);
+        ESP_LOGI(TAG, "删卡比对: %s，名单序号 idx=%d", s_uid_str, del_idx);
         if (wl_remove(uid)) {
             strcpy(s_msg, "删卡成功");
             led_color(LED_GREEN);
@@ -185,6 +187,7 @@ static void handle_card(const uint8_t uid[4])
         ESP_LOGI(TAG, "删卡结果: %s，剩余 %d 张", s_msg, s_card_count);
         enter_state(ST_MSG);
         break;
+    }
 
     default:
         break;
