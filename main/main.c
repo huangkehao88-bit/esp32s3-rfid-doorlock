@@ -222,11 +222,11 @@ static void input_task(void *param)
         if (k == KEY_ADD) {
             ESP_LOGI(TAG, "录卡键按下");
             e.type = EVT_KEY_ADD;
-            xQueueSend(s_evt_queue, &e, portMAX_DELAY);
+            xQueueSend(s_evt_queue, &e, pdMS_TO_TICKS(50));
         } else if (k == KEY_DEL) {
             ESP_LOGI(TAG, "删卡键按下");
             e.type = EVT_KEY_DEL;
-            xQueueSend(s_evt_queue, &e, portMAX_DELAY);
+            xQueueSend(s_evt_queue, &e, pdMS_TO_TICKS(50));
         }
         vTaskDelay(pdMS_TO_TICKS(20));
     }
