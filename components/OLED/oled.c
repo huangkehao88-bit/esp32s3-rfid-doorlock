@@ -48,6 +48,11 @@ static esp_err_t oled_write_data(const uint8_t *data, uint8_t len)
 
 static const uint8_t *font_glyph(char ch)
 {
+    for (uint16_t i = 0; i < OLED_FONT_COUNT; i++) {
+        if (oled_font_table[i].ch == ch) {
+            return oled_font_table[i].glyph;
+        }
+    }
     char up = (char)toupper((uint8_t)ch);
     for (uint16_t i = 0; i < OLED_FONT_COUNT; i++) {
         if (oled_font_table[i].ch == up) {
