@@ -2,6 +2,23 @@
 
 基于 ESP32-S3 + RC522 的刷卡开锁工程，集成 OLED 显示、舵机锁舌、蜂鸣器、状态灯、旋转编码器、按键、光敏传感器。八个外设各自独立成组件，放卡、删卡、调开锁保持时长都能在板上直接完成，不需要连电脑。
 
+![ESP-IDF](https://img.shields.io/badge/ESP--IDF-5.x-blue?style=flat-square)
+![ESP32-S3](https://img.shields.io/badge/MCU-ESP32--S3-green?style=flat-square)
+![RC522](https://img.shields.io/badge/RFID-RC522-orange?style=flat-square)
+![Components](https://img.shields.io/badge/components-8-lightgrey?style=flat-square)
+
+```mermaid
+stateDiagram-v2
+    [*] --> 待机
+    待机 --> 开锁成功: 刷卡命中白名单
+    待机 --> 开锁失败: 卡不在名单
+    开锁成功 --> 待机: 保持时长到
+    开锁失败 --> 待机: 提示超时
+    待机 --> 录卡模式: 按录卡键
+    待机 --> 删卡模式: 按删卡键
+    录卡模式 --> 待机: 写 NVS 后返回
+    删卡模式 --> 待机: 比对后返回
+```
 ## 引脚分配
 
 | 模块 | 信号脚 | ESP32-S3 GPIO | 说明 |
